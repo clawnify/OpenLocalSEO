@@ -20,7 +20,7 @@ Auto-reply stays off. Only a person turns it on, in Settings.
 
 **You may read reviews and draft replies. A person posts them.**
 
-- `GET /api/reviews?status=new` lists reviews waiting for a reply, oldest
+- `GET /api/reviews?status=new` lists reviews waiting for a reply, newest
   first. `?status=flagged` lists the ones that need a person.
 - `POST /api/reviews/{id}/draft` writes a draft from the business's voice.
 - `PATCH /api/reviews/{id}` with `{ "draft": "..." }` saves your own wording.

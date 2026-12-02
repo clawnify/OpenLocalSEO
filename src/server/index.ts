@@ -30,22 +30,22 @@ widgets(app, async (c) => {
   const org = orgId(c);
   if (!org) return [];
   const n = await counts(org);
-  const oldest = await query<{ location_title: string; rating: number; created_time: string }>(
+  const newest = await query<{ location_title: string; rating: number; created_time: string }>(
     `SELECT l.title AS location_title, r.rating, r.created_time FROM reviews r JOIN locations l ON l.id = r.location_id
-     WHERE r.org_id = ? AND r.status IN ('new', 'flagged') AND l.selected = 1 ORDER BY r.created_time ASC LIMIT 5`,
+     WHERE r.org_id = ? AND r.status IN ('new', 'flagged') AND l.selected = 1 ORDER BY r.created_time DESC LIMIT 5`,
     [org],
   );
   return [
     { key: "waiting", kind: "metric", title: "Reviews waiting for a reply", value: n.waiting + n.flagged, at: "/", icon: "inbox", color: "blue" },
     { key: "replied-7d", kind: "metric", title: "Replied in the last 7 days", value: n.replied_7d, at: "/replied", icon: "check", color: "green" },
     {
-      key: "oldest",
+      key: "newest",
       kind: "list",
-      title: "Waiting longest",
+      title: "Newest without a reply",
       at: "/",
       icon: "inbox",
       color: "blue",
-      items: oldest.map((r) => ({ label: `${r.rating}★ · ${r.location_title}`, meta: r.created_time.slice(0, 10), at: "/" })),
+      items: newest.map((r) => ({ label: `${r.rating}★ · ${r.location_title}`, meta: r.created_time.slice(0, 10), at: "/" })),
     },
   ];
 });

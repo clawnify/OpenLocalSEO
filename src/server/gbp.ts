@@ -128,6 +128,21 @@ export async function deleteReply(env: Bindings, org: string, review: string): P
   await run(env, org, "DELETE_REVIEW_REPLY", { review_name: review });
 }
 
+/**
+ * The reviewer's own words. Google sends a review written in another language
+ * than the account's as "(Translated by Google) …\n\n(Original)\n…", in
+ * either order; the owner answers the original, so only that is kept.
+ */
+export function originalText(comment: string | null | undefined): string {
+  const text = (comment ?? "").trim();
+  const at = text.indexOf("(Original)");
+  if (at === -1) return text;
+  let original = text.slice(at + "(Original)".length);
+  const cut = original.indexOf("(Translated by Google)");
+  if (cut !== -1) original = original.slice(0, cut);
+  return original.trim() || text;
+}
+
 export function addressOf(l: Location): string {
   const a = l.storefront_address;
   if (!a) return "";

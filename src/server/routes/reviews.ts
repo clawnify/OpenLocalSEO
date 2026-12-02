@@ -80,8 +80,9 @@ export function registerReviews(app: App) {
     if (q.by === "auto") where.push("r.replied_by = 'auto'");
     if (q.by === "google") where.push("r.replied_by = 'google'");
     if (q.by === "person") where.push("r.replied_by NOT IN ('auto', 'google')");
-    // The inbox answers the oldest first, so nobody waits longest; done lists are newest first.
-    const order = status === "new" || status === "flagged" ? "r.created_time ASC" : "COALESCE(r.decided_at, r.reply_time) DESC";
+    // Newest first: a fresh review is the one worth answering today, and a
+    // business that installs this usually has years of unanswered ones behind it.
+    const order = status === "new" || status === "flagged" ? "r.created_time DESC" : "COALESCE(r.decided_at, r.reply_time) DESC";
     const reviews = await query(
       `SELECT ${COLS} FROM reviews r LEFT JOIN locations l ON l.id = r.location_id WHERE ${where.join(" AND ")} ORDER BY ${order} LIMIT ? OFFSET ?`,
       [...args, limit, offset],

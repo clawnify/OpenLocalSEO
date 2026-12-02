@@ -77,13 +77,14 @@ export async function refreshLocations(env: Bindings, org: string): Promise<numb
 
 /** Store one review as Google has it. Returns whether anything changed. */
 async function upsertReview(org: string, location: string, r: gbp.Review): Promise<boolean> {
-  const existing = await get<{ updated_time: string; reply_time: string | null; status: string }>(
-    `SELECT updated_time, reply_time, status FROM reviews WHERE id = ?`,
+  const existing = await get<{ updated_time: string; reply_time: string | null; status: string; comment: string }>(
+    `SELECT updated_time, reply_time, status, comment FROM reviews WHERE id = ?`,
     [r.name],
   );
   const reply = r.review_reply ?? null;
   const replyTime = reply?.update_time ?? null;
-  if (existing && existing.updated_time === r.update_time && existing.reply_time === replyTime) return false;
+  const comment = gbp.originalText(r.comment);
+  if (existing && existing.updated_time === r.update_time && existing.reply_time === replyTime && existing.comment === comment) return false;
 
   const reviewer = r.reviewer?.is_anonymous ? "" : (r.reviewer?.display_name ?? "");
   const violation = reply ? gbp.violationOf(reply) : null;
@@ -99,7 +100,7 @@ async function upsertReview(org: string, location: string, r: gbp.Review): Promi
         location,
         reviewer,
         gbp.stars(r.star_rating),
-        r.comment ?? "",
+        comment,
         r.create_time,
         r.update_time,
         reply ? (violation ? "flagged" : "replied") : "new",
@@ -135,7 +136,7 @@ async function upsertReview(org: string, location: string, r: gbp.Review): Promi
     [
       reviewer,
       gbp.stars(r.star_rating),
-      r.comment ?? "",
+      comment,
       r.update_time,
       status,
       reply?.comment ?? null,
