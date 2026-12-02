@@ -11,7 +11,7 @@ Built with **React + Tailwind** on a **Hono API** and a **SQLite** database, wit
 Replying to reviews helps a business on Google Maps, and Google takes down replies that read as automated. OpenLocalSEO drafts every reply and leaves the posting to you:
 
 - **Reviews come in on their own.** The app checks each location you pick every few hours, and only reads what changed since the last check.
-- **Every review gets a drafted reply.** Drafts are written from your own description of the business, in the review's language, in two to four sentences.
+- **New reviews arrive with a drafted reply**, and any older one is a click away. Drafts are written from your own description of the business, in the review's language, in two to four sentences.
 - **Every reply is checked before it goes out**, whoever wrote it. The app refuses stock phrases ("thrilled to hear", "your kind words"), the reviewer's name, and a reply too close to one you posted recently.
 - **Sensitive reviews go to you.** Reviews of three stars or less, and anything about an injury, a refund, legal action or safety, land in a separate list for a person to answer.
 - **Google's verdict comes back.** If Google rejects a posted reply, the review returns to your list with the reason.

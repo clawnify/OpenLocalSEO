@@ -85,6 +85,7 @@ export interface SyncResult {
   changed: number;
   autoPosted: number;
   autoHeld: number;
+  drafted: number;
   errors: string[];
 }
 

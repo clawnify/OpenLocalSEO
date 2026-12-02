@@ -178,7 +178,7 @@ export function registerSetup(app: App) {
     summary: "Read new reviews now",
     description: "Reads every watched location's new reviews. Runs auto-reply too when it is on.",
     responses: {
-      200: ok("What changed", z.object({ locations: z.number(), changed: z.number(), autoPosted: z.number(), autoHeld: z.number(), errors: z.array(z.string()) })),
+      200: ok("What changed", z.object({ locations: z.number(), changed: z.number(), autoPosted: z.number(), autoHeld: z.number(), drafted: z.number(), errors: z.array(z.string()) })),
       403: fail("No organisation"),
     },
   });

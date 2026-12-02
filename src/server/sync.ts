@@ -280,17 +280,41 @@ async function autoReply(env: Bindings, org: string, s: Settings): Promise<{ pos
   return { posted, held };
 }
 
+/** Reviews this recent arrive with a draft. Older ones are drafted on request. */
+const PREDRAFT_DAYS = 30;
+const PREDRAFT_PER_SYNC = 10;
+
+/**
+ * Draft the recent reviews nobody has drafted yet, so the inbox opens on
+ * replies to read rather than empty boxes. Bounded by age and count: a new
+ * install can have years of unanswered reviews, and those cost a click each.
+ */
+async function draftRecent(env: Bindings, org: string): Promise<number> {
+  if (!env.OPENROUTER_API_KEY) return 0;
+  const since = new Date(Date.now() - PREDRAFT_DAYS * 24 * 3600 * 1000).toISOString();
+  const rows = await query<{ id: string }>(
+    `SELECT r.id FROM reviews r JOIN locations l ON l.id = r.location_id
+     WHERE r.org_id = ? AND l.selected = 1 AND r.status IN ('new', 'flagged') AND r.draft = '' AND r.draft_at IS NULL
+       AND r.reply_violation IS NULL AND r.created_time >= ?
+     ORDER BY r.created_time DESC LIMIT ?`,
+    [org, since, PREDRAFT_PER_SYNC],
+  );
+  for (const r of rows) await draftFor(env, org, r.id);
+  return rows.length;
+}
+
 export interface SyncResult {
   locations: number;
   changed: number;
   autoPosted: number;
   autoHeld: number;
+  drafted: number;
   errors: string[];
 }
 
 export async function syncAll(env: Bindings, org: string): Promise<SyncResult> {
   const locs = await query<LocationRow>(`SELECT id, account, title, category FROM locations WHERE org_id = ? AND selected = 1`, [org]);
-  const res: SyncResult = { locations: locs.length, changed: 0, autoPosted: 0, autoHeld: 0, errors: [] };
+  const res: SyncResult = { locations: locs.length, changed: 0, autoPosted: 0, autoHeld: 0, drafted: 0, errors: [] };
   for (const l of locs) {
     try {
       res.changed += await syncLocation(env, org, l);
@@ -313,6 +337,12 @@ export async function syncAll(env: Bindings, org: string): Promise<SyncResult> {
     res.autoHeld = a.held;
   } catch (e) {
     res.errors.push(`Auto-reply: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // After auto-reply, which drafts its own candidates and skips drafted ones.
+  try {
+    res.drafted = await draftRecent(env, org);
+  } catch (e) {
+    res.errors.push(`Drafts: ${e instanceof Error ? e.message : String(e)}`);
   }
   return res;
 }

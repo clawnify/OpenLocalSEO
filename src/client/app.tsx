@@ -11,7 +11,7 @@ type View = "inbox" | "replied" | "settings";
 const PATHS: Record<View, string> = { inbox: "/", replied: "/replied", settings: "/settings" };
 
 const TITLES: Record<View, [string, string]> = {
-  inbox: ["To reply", "Google reviews without a reply, newest first, each with a drafted answer. Nothing is posted until you post it."],
+  inbox: ["To reply", "Google reviews without a reply, newest first. Recent ones arrive with a drafted answer. Nothing is posted until you post it."],
   replied: ["Replied", "Every reply on Google, who wrote it, and auto-replies you can take down."],
   settings: ["Settings", "Your Google locations, how replies sound, and auto-reply."],
 };

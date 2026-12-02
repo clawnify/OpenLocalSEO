@@ -2,7 +2,7 @@
   "$schema": "https://app.clawnify.com/schema/v1/clawnify.json",
   "version": 1,
   "name": "Google reviews",
-  "description": "Every Google review answered in your own voice. Reviews come in from your Google Business Profile every few hours, each with a drafted reply written from how you describe your business. You approve and post; replies are checked for the phrasing Google removes. Auto-reply, off until you turn it on, answers only 4 and 5 star reviews within a daily cap.",
+  "description": "Every Google review answered in your own voice. Reviews come in from your Google Business Profile every few hours, new ones with a drafted reply written from how you describe your business. You approve and post; replies are checked for the phrasing Google removes. Auto-reply, off until you turn it on, answers only 4 and 5 star reviews within a daily cap.",
   "icon": "icon.svg",
   "tags": ["google-reviews", "local-seo", "google-business-profile", "reputation", "marketing"],
   "template": {
