@@ -1,0 +1,40 @@
+{
+  "name": "open-local-seo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "clawnify dev",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "clawnify deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@clawnify/app": "^0.4.14",
+    "@clawnify/connections": "^0.8.3",
+    "@clawnify/db": "^0.4.4",
+    "@clawnify/knowledge": "^0.1.1",
+    "@clawnify/queue": "^0.1.3",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "clawnify": "^0.26.0",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  }
+}
