@@ -211,7 +211,13 @@ export async function draftFor(env: Bindings, org: string, reviewId: string) {
     review: { reviewer: r.reviewer, rating: r.rating, comment: r.comment },
     recent: await recentReplies(r.location_id),
   });
-  await run(`UPDATE reviews SET draft = ?, needs_person = ?, draft_at = ? WHERE id = ?`, [d.reply, d.needsPerson, now(), r.id]);
+  // A draft the model or the checks flag moves the review to "Needs you".
+  await run(
+    `UPDATE reviews SET draft = ?, needs_person = ?, draft_at = ?,
+       status = CASE WHEN ? IS NOT NULL AND status = 'new' THEN 'flagged' ELSE status END
+     WHERE id = ?`,
+    [d.reply, d.needsPerson, now(), d.needsPerson, r.id],
+  );
   return d;
 }
 
@@ -266,7 +272,7 @@ async function autoReply(env: Bindings, org: string, s: Settings): Promise<{ pos
     const d = await draftFor(env, org, r.id);
     if (d.needsPerson || !d.reply) {
       held++;
-      continue; // stays in the inbox with its draft and the reason
+      continue; // moved to "Needs you" with its draft and the reason
     }
     const result = await postAndRecord(env, org, r.id, d.reply, "auto");
     if (!result.rejected) posted++;
@@ -294,6 +300,13 @@ export async function syncAll(env: Bindings, org: string): Promise<SyncResult> {
       await run(`UPDATE locations SET last_error = ? WHERE id = ?`, [msg.slice(0, 500), l.id]);
     }
   }
+  // Three stars or less is a person's call, whether or not anyone has drafted
+  // a reply yet: it goes to "Needs you" instead of waiting among the happy ones.
+  await run(
+    `UPDATE reviews SET status = 'flagged', needs_person = COALESCE(needs_person, rating || '-star review')
+     WHERE org_id = ? AND status = 'new' AND rating <= 3`,
+    [org],
+  );
   try {
     const a = await autoReply(env, org, await readSettings(org));
     res.autoPosted = a.posted;
